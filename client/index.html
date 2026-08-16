@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cabinet Psychiatrique - Dr. Saghrani Afaf (Dr. FF Sarani)</title>
+  <meta name="description" content="Application Client-Serveur de gestion de cabinet psychiatrique avec MySQL, cryptage SHA-256 et séparation des privilèges.">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. INTERFACE DE CONNEXION SÉCURISÉE (SHA-256)
+       ====================================================================== -->
+  <section id="auth-section" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">🧠</div>
+        <h1>Dr. Saghrani Afaf</h1>
+        <h2>Cabinet de Psychiatrie & Psychothérapie</h2>
+        <p>Système Client-Serveur Médical Sécurisé</p>
+        <span class="security-badge">🔒 Cryptage des Mots de Passe SHA-256</span>
+      </div>
+
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-username">Identifiant / Nom d'utilisateur</label>
+          <div class="input-with-icon">
+            <span class="input-icon">👤</span>
+            <input type="text" id="login-username" class="form-control" placeholder="ex: admin ou secretaire" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Mot de passe</label>
+          <div class="input-with-icon">
+            <span class="input-icon">🔑</span>
+            <input type="password" id="login-password" class="form-control" placeholder="Entrez votre mot de passe" required autocomplete="current-password">
+          </div>
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">
+          🔒 Se Connecter
+        </button>
+      </form>
+
+      <div class="demo-credentials">
+        <h4>🔑 Comptes configurés par défaut :</h4>
+        <div class="demo-item">
+          <span>👑 <strong>Administrateur (Dr. Sarani) :</strong></span>
+          <span><code>admin</code> / <code>FF@2026</code></span>
+        </div>
+        <div class="demo-item">
+          <span>👤 <strong>Secrétaire / Assistant :</strong></span>
+          <span><code>secretaire</code> / <code>Sec@2026</code></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       2. INTERFACE PRINCIPALE DE L'APPLICATION (SPA)
+       ====================================================================== -->
+  <section id="app-section" class="app-container" style="display: none;">
+    
+    <!-- Sidebar Latérale -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">🧠</div>
+        <div class="sidebar-brand">
+          <h3>Dr. Saghrani Afaf</h3>
+          <p>Dr. FF Sarani - Psychiatre</p>
+          <span id="user-sidebar-role-badge" class="user-badge-role role-admin">Administrateur</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-category">Navigation Générale</div>
+        <a href="#" class="nav-link active" data-view="view-dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Tableau de Bord</span>
+        </a>
+        <a href="#" class="nav-link" data-view="view-patients">
+          <span class="nav-icon">👥</span>
+          <span>Dossiers Patients</span>
+        </a>
+        <a href="#" class="nav-link" data-view="view-visits">
+          <span class="nav-icon">📅</span>
+          <span>Visites & Rendez-vous</span>
+        </a>
+
+        <!-- Section réservée au Docteur / Administrateur -->
+        <div class="menu-category admin-only">Espace Médical Confidentiel</div>
+        <a href="#" class="nav-link admin-only" data-view="view-medical">
+          <span class="nav-icon">🧠</span>
+          <span>Dossier Psy & Protocoles</span>
+        </a>
+        <a href="#" class="nav-link admin-only" data-view="view-invoices">
+          <span class="nav-icon">🧾</span>
+          <span>Facturation & Honoraires</span>
+        </a>
+        <a href="#" class="nav-link admin-only" data-view="view-users">
+          <span class="nav-icon">⚙️</span>
+          <span>Gestion Utilisateurs</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-mini">
+          <div class="user-info-text">
+            <div id="user-display-name" class="user-name">Dr. Saghrani Afaf</div>
+            <div id="user-display-role" class="user-desc">Médecin Psychiatre</div>
+          </div>
+          <button id="btn-logout" class="btn-logout" title="Déconnexion sécurisée">
+            🚪
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Zone Centrale de Travail -->
+    <main class="main-wrapper">
+      
+      <!-- Topbar Header -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="topbar-page-title">Tableau de Bord Médical</h2>
+          <p id="topbar-page-subtitle">Aperçu des consultations et activités du cabinet</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="system-status-pill">
+            <span class="status-dot"></span>
+            <span id="topbar-db-status">MySQL Connecté (SHA-256)</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Corps des Vues Dynamiques -->
+      <div class="content-body">
+
+        <!-- ==================== VUE 1 : DASHBOARD ==================== -->
+        <div id="view-dashboard" class="view-section">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon-wrapper stat-icon-blue">👥</div>
+              <div class="stat-info">
+                <h4>Total Patients</h4>
+                <div id="stat-total-patients" class="stat-value">0</div>
+                <p>Dossiers enregistrés</p>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper stat-icon-teal">📅</div>
+              <div class="stat-info">
+                <h4>Rendez-vous Aujourd'hui</h4>
+                <div id="stat-today-visits" class="stat-value">0</div>
+                <p>Consultations du jour</p>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper stat-icon-amber">⏳</div>
+              <div class="stat-info">
+                <h4>En Salle d'Attente</h4>
+                <div id="stat-waiting-room" class="stat-value">0</div>
+                <p>Patients présents</p>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon-wrapper stat-icon-indigo">🔒</div>
+              <div class="stat-info">
+                <h4>Sécurité Base MySQL</h4>
+                <div class="stat-value" style="font-size: 18px; color: var(--success); font-weight:700;">SHA-256</div>
+                <p>Accès crypté & protégé</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <h3>🗓️ Consultations du Jour</h3>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary btn-sm" onclick="VisitsModule.openAddModal()">
+                  ➕ Planifier un Rendez-vous
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="PatientsModule.openAddModal()">
+                  ➕ Nouveau Patient
+                </button>
+              </div>
+            </div>
+            <div class="panel-body no-padding">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Heure</th>
+                      <th>Patient</th>
+                      <th>Motif de consultation</th>
+                      <th>Statut</th>
+                      <th style="text-align:right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-today-visits-body">
+                    <!-- Rempli par app.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VUE 2 : PATIENTS ==================== -->
+        <div id="view-patients" class="view-section" style="display: none;">
+          <div class="search-filter-bar">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="patient-search-input" class="form-control" placeholder="Rechercher par nom, prénom, téléphone ou code patient...">
+            </div>
+            <button class="btn btn-primary" onclick="PatientsModule.openAddModal()">
+              ➕ Nouveau Patient
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <h3>Fiches & Dossiers Patients</h3>
+                <span id="patients-count-badge" class="badge-count">0 patient(s)</span>
+              </div>
+            </div>
+            <div class="panel-body no-padding">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Code Dossier</th>
+                      <th>Nom & Prénom</th>
+                      <th>Sexe</th>
+                      <th>Date de Naissance</th>
+                      <th>Téléphone</th>
+                      <th>Profession</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="patients-table-body">
+                    <!-- Rempli dynamiquement -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VUE 3 : VISITES & RENDEZ-VOUS ==================== -->
+        <div id="view-visits" class="view-section" style="display: none;">
+          <div class="search-filter-bar">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <div>
+                <label style="font-size:12px; font-weight:700; color:var(--text-muted);">Filtrer par Date :</label>
+                <input type="date" id="visit-date-filter" class="form-control no-icon" style="padding:8px 12px; font-size:13px;">
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('visit-date-filter').value=''; VisitsModule.loadVisits();" style="margin-top:18px;">
+                🔄 Toutes les dates
+              </button>
+            </div>
+            <button class="btn btn-primary" onclick="VisitsModule.openAddModal()">
+              ➕ Nouveau Rendez-vous
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <h3>Agenda des Rendez-vous</h3>
+                <span id="visits-count-badge" class="badge-count">0 rendez-vous</span>
+              </div>
+            </div>
+            <div class="panel-body no-padding">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date & Heure</th>
+                      <th>Patient</th>
+                      <th>Motif & Notes</th>
+                      <th>Statut actuel</th>
+                      <th>Modifier Statut</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="visits-table-body">
+                    <!-- Rempli dynamiquement -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VUE 4 : DOSSIER PSYCHIATRIQUE & PROTOCOLES (ADMIN) ==================== -->
+        <div id="view-medical" class="view-section admin-only" style="display: none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <h3>🧠 Consultation Psychiatrique & Protocole Thérapeutique</h3>
+              </div>
+              <div style="min-width: 320px;">
+                <select id="medical-patient-select" class="form-control no-icon" onchange="MedicalModule.handlePatientSelectChange(this.value)">
+                  <option value="">-- Sélectionner un patient pour ouvrir son dossier --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <div id="medical-patient-info-banner" style="margin-bottom: 24px;"></div>
+
+              <div id="medical-record-form-container" style="display: none;">
+                <form id="form-medical-record">
+                  
+                  <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 18px; margin-bottom: 24px;">
+                    <h4 style="color: #0369a1; font-size: 14px; font-weight: 800; margin-bottom: 14px; text-transform: uppercase;">
+                      📋 Diagnostic Clinique & Classification
+                    </h4>
+                    <div class="form-grid-3">
+                      <div>
+                        <label>Diagnostic Principal (DSM-5 / CIM) *</label>
+                        <input type="text" id="med-diagnostic-principal" class="form-control no-icon" placeholder="Ex: Épisode Dépressif Majeur" required>
+                      </div>
+                      <div>
+                        <label>Diagnostic Secondaire / Comorbidités</label>
+                        <input type="text" id="med-diagnostic-secondaire" class="form-control no-icon" placeholder="Ex: Trouble Panique, Insomnie">
+                      </div>
+                      <div>
+                        <label>Code CIM-10 / DSM-5</label>
+                        <input type="text" id="med-code-cim-dsm" class="form-control no-icon" placeholder="Ex: F32.1 / 296.22">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2" style="margin-bottom: 20px;">
+                    <div>
+                      <label>Antécédents Personnels (Médicaux, Chirurgicaux, Addictions)</label>
+                      <textarea id="med-antecedents-personnels" class="form-control no-icon" rows="3" placeholder="Antécédents du patient..."></textarea>
+                    </div>
+                    <div>
+                      <label>Antécédents Familiaux Psychiatriques</label>
+                      <textarea id="med-antecedents-familiaux" class="form-control no-icon" rows="3" placeholder="Antécédents familiaux de troubles psy, suicides, bipolarité..."></textarea>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Histoire de la Maladie & Facteurs Déclenchants</label>
+                    <textarea id="med-histoire-maladie" class="form-control no-icon" rows="3" placeholder="Description de l'évolution des symptômes, stress récents, surmenage..."></textarea>
+                  </div>
+
+                  <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 18px; margin-bottom: 24px;">
+                    <h4 style="color: #065f46; font-size: 14px; font-weight: 800; margin-bottom: 14px; text-transform: uppercase;">
+                      💊 Stratégie & Protocole Thérapeutique
+                    </h4>
+                    <div class="form-group">
+                      <label>Protocole de Soins (Psychothérapie TCC, Hypnose, Rythme des séances)</label>
+                      <textarea id="med-protocole-therapeutique" class="form-control no-icon" rows="3" placeholder="Protocole thérapeutique mis en place par le Dr. Saghrani Afaf..."></textarea>
+                    </div>
+                    <div class="form-group">
+                      <label>Médicaments Actuels & Psychotropes Prescrits</label>
+                      <textarea id="med-medicaments-actuels" class="form-control no-icon" rows="2" placeholder="Ex: Escitalopram 10mg le matin, Alprazolam 0.25mg si crise..."></textarea>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2" style="margin-bottom: 24px;">
+                    <div>
+                      <label>Observations Confidentielles (Réservé au Docteur)</label>
+                      <textarea id="med-observations-confidentielles" class="form-control no-icon" rows="3" placeholder="Notes d'entretien, transfert, dynamique relationnelle..."></textarea>
+                    </div>
+                    <div>
+                      <label>Date de la dernière évaluation clinique</label>
+                      <input type="date" id="med-derniere-evaluation" class="form-control no-icon" style="margin-bottom: 16px;">
+                      
+                      <div style="display:flex; gap:10px; margin-top:28px;">
+                        <button type="submit" class="btn btn-primary btn-block">
+                          💾 Enregistrer le Protocole Médical
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VUE 5 : FACTURATION (ADMIN) ==================== -->
+        <div id="view-invoices" class="view-section admin-only" style="display: none;">
+          <div class="search-filter-bar">
+            <div></div>
+            <button class="btn btn-primary" onclick="InvoicesModule.openAddModal()">
+              ➕ Émettre une Facture / Note d'Honoraires
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <h3>Factures & Notes d'Honoraires Médicales</h3>
+                <span id="invoices-count-badge" class="badge-count">0 facture(s)</span>
+              </div>
+            </div>
+            <div class="panel-body no-padding">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>N° Facture</th>
+                      <th>Date</th>
+                      <th>Patient</th>
+                      <th>Prestation Médicale</th>
+                      <th>Mode de Règlement</th>
+                      <th>Montant Total</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoices-table-body">
+                    <!-- Rempli dynamiquement -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VUE 6 : GESTION DES UTILISATEURS (ADMIN) ==================== -->
+        <div id="view-users" class="view-section admin-only" style="display: none;">
+          <div class="search-filter-bar">
+            <div></div>
+            <button class="btn btn-primary" onclick="UsersModule.openAddModal()">
+              ➕ Créer un Utilisateur
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <h3>Utilisateurs & Accès au Cabinet (Cryptés en SHA-256)</h3>
+                <span id="users-count-badge" class="badge-count">0 utilisateur(s)</span>
+              </div>
+            </div>
+            <div class="panel-body no-padding">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Identifiant</th>
+                      <th>Nom Complet</th>
+                      <th>Rôle & Privilèges</th>
+                      <th>Téléphone</th>
+                      <th>Sécurité</th>
+                      <th>Date de création</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-table-body">
+                    <!-- Rempli dynamiquement -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </section>
+
+  <!-- ======================================================================
+       3. MODALES DE GESTION (DIALOGUES POPUP)
+       ====================================================================== -->
+
+  <!-- Modale : Nouveau Patient -->
+  <div id="modal-add-patient" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>➕ Enregistrer une Nouvelle Fiche Patient</h3>
+        <button class="btn-close-modal" onclick="App.closeModal('modal-add-patient')">✖</button>
+      </div>
+      <form id="form-add-patient">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Nom de famille *</label>
+              <input type="text" name="nom" class="form-control no-icon" placeholder="Ex: BENALAMI" required>
+            </div>
+            <div class="form-group">
+              <label>Prénom *</label>
+              <input type="text" name="prenom" class="form-control no-icon" placeholder="Ex: Yasmine" required>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label>Date de naissance *</label>
+              <input type="date" name="date_naissance" class="form-control no-icon" required>
+            </div>
+            <div class="form-group">
+              <label>Sexe *</label>
+              <select name="sexe" class="form-control no-icon" required>
+                <option value="F">Femme</option>
+                <option value="M">Homme</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Téléphone *</label>
+              <input type="tel" name="telephone" class="form-control no-icon" placeholder="06XXXXXXXX" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" name="email" class="form-control no-icon" placeholder="patient@email.com">
+            </div>
+            <div class="form-group">
+              <label>Profession</label>
+              <input type="text" name="profession" class="form-control no-icon" placeholder="Ex: Architecte">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Situation Familiale</label>
+              <select name="situation_familiale" class="form-control no-icon">
+                <option value="Célibataire">Célibataire</option>
+                <option value="Marié(e)">Marié(e)</option>
+                <option value="Divorcé(e)">Divorcé(e)</option>
+                <option value="Veuf/Veuve">Veuf/Veuve</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Contact en cas d'Urgence</label>
+              <input type="text" name="contact_urgence" class="form-control no-icon" placeholder="Ex: Époux - 0612345678">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Adresse de Résidence</label>
+            <input type="text" name="adresse" class="form-control no-icon" placeholder="Adresse complète">
+          </div>
+
+          <div class="form-group">
+            <label>Remarques Générales / Orientation</label>
+            <textarea name="remarques_generales" class="form-control no-icon" rows="2" placeholder="Notes administratives d'accueil..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-add-patient')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer le Patient</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Consultation Fiche Patient -->
+  <div id="modal-view-patient" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Détails du Dossier Patient</h3>
+        <button class="btn-close-modal" onclick="App.closeModal('modal-view-patient')">✖</button>
+      </div>
+      <div class="modal-body" id="view-patient-content">
+        <!-- Rempli dynamiquement -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-view-patient')">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale : Nouveau Rendez-vous -->
+  <div id="modal-add-visit" class="modal-overlay">
+    <div class="modal-container" style="max-width: 550px;">
+      <div class="modal-header">
+        <h3>📅 Planifier un Rendez-vous / Visite</h3>
+        <button class="btn-close-modal" onclick="App.closeModal('modal-add-visit')">✖</button>
+      </div>
+      <form id="form-add-visit">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Patient *</label>
+            <select id="visit-patient-select" name="patient_id" class="form-control no-icon" required>
+              <option value="">-- Sélectionner un patient --</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Date de la Visite *</label>
+              <input type="date" id="visit-date-input" name="date_visite" class="form-control no-icon" required>
+            </div>
+            <div class="form-group">
+              <label>Heure du Rendez-vous *</label>
+              <input type="time" id="visit-time-input" name="heure_visite" class="form-control no-icon" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Motif de la Visite *</label>
+            <input type="text" name="motif" class="form-control no-icon" placeholder="Ex: Première consultation, Suivi psychothérapie, Bilan..." required>
+          </div>
+
+          <div class="form-group">
+            <label>Notes de Secrétariat</label>
+            <textarea name="notes_secretaire" class="form-control no-icon" rows="2" placeholder="Informations transmises par le patient lors de la prise de RDV..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-add-visit')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Confirmer le Rendez-vous</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Nouvelle Ordonnance (Admin / Dr. Saghrani Afaf) -->
+  <div id="modal-add-prescription" class="modal-overlay">
+    <div class="modal-container" style="max-width: 800px;">
+      <div class="modal-header">
+        <h3>💊 Rédiger une Ordonnance Médicale - Dr. Saghrani Afaf</h3>
+        <button class="btn-close-modal" onclick="App.closeModal('modal-add-prescription')">✖</button>
+      </div>
+      <form id="form-add-prescription">
+        <input type="hidden" id="prescription-visit-id" value="">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Patient *</label>
+              <select id="prescription-patient-select" class="form-control no-icon" required>
+                <option value="">-- Sélectionner un patient --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date de l'Ordonnance *</label>
+              <input type="date" id="prescription-date-input" class="form-control no-icon" required>
+            </div>
+          </div>
+
+          <div style="margin: 20px 0 10px; display:flex; justify-content:space-between; align-items:center;">
+            <h4 style="font-size:14px; font-weight:700; color:var(--primary-dark);">Prescription Médicamenteuse</h4>
+            <button type="button" class="btn btn-outline btn-sm" onclick="PrescriptionsModule.addMedicationRow()">
+              ➕ Ajouter une ligne
+            </button>
+          </div>
+
+          <div id="medications-dynamic-container">
+            <!-- Lignes dynamiques insérées par prescriptions.js -->
+          </div>
+
+          <div class="form-group" style="margin-top: 16px;">
+            <label>Instructions & Recommandations Spéciales</label>
+            <textarea id="prescription-instructions" class="form-control no-icon" rows="2" placeholder="Ex: Ne pas interrompre brutalement. Bilan sanguin dans 1 mois..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Durée globale de validité / Traitement</label>
+            <input type="text" id="prescription-duree-globale" class="form-control no-icon" value="1 Mois (Renouvelable)" placeholder="Ex: 3 Mois">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-add-prescription')">Annuler</button>
+          <button type="submit" class="btn btn-primary">💾 Enregistrer & Imprimer l'Ordonnance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Nouvelle Facture (Admin) -->
+  <div id="modal-add-invoice" class="modal-overlay">
+    <div class="modal-container" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3>🧾 Émettre une Facture / Note d'Honoraires</h3>
+        <button class="btn-close-modal" onclick="App.closeModal('modal-add-invoice')">✖</button>
+      </div>
+      <form id="form-add-invoice">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Patient *</label>
+            <select id="invoice-patient-select" name="patient_id" class="form-control no-icon" required>
+              <option value="">-- Sélectionner un patient --</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Date de Facturation *</label>
+              <input type="date" id="invoice-date-input" name="date_facture" class="form-control no-icon" required>
+            </div>
+            <div class="form-group">
+              <label>Montant des Honoraires (DH) *</label>
+              <input type="number" step="10" id="invoice-amount-input" name="montant_total" class="form-control no-icon" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Description de l'Acte Médical *</label>
+            <input type="text" name="description_acte" class="form-control no-icon" value="Consultation Psychiatrique & Entretien Clinique" required>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Mode de Règlement</label>
+              <select name="mode_paiement" class="form-control no-icon">
+                <option value="especes">Espèces 💵</option>
+                <option value="carte_bancaire">Carte Bancaire 💳</option>
+                <option value="cheque">Chèque 📝</option>
+                <option value="virement">Virement 🏦</option>
+                <option value="assurance">Assurance / Mutuelle 🛡️</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Statut du Paiement</label>
+              <select name="statut_paiement" class="form-control no-icon">
+                <option value="paye">Acquitté / Payé ✅</option>
+                <option value="en_attente">En attente ⏳</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-add-invoice')">Annuler</button>
+          <button type="submit" class="btn btn-secondary">💾 Enregistrer & Imprimer Facture</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Nouvel Utilisateur (Admin) -->
+  <div id="modal-add-user" class="modal-overlay">
+    <div class="modal-container" style="max-width: 550px;">
+      <div class="modal-header">
+        <h3>⚙️ Créer un Compte Utilisateur</h3>
+        <button class="btn-close-modal" onclick="App.closeModal('modal-add-user')">✖</button>
+      </div>
+      <form id="form-add-user">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Nom d'utilisateur / Identifiant *</label>
+              <input type="text" name="username" class="form-control no-icon" placeholder="ex: assistant2" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label>Mot de passe * (SHA-256)</label>
+              <input type="password" name="password" class="form-control no-icon" placeholder="Mot de passe" required autocomplete="new-password">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nom Complet & Titre *</label>
+            <input type="text" name="full_name" class="form-control no-icon" placeholder="Ex: Mlle. Fatima Zahra (Secrétaire)" required>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Rôle & Privilèges *</label>
+              <select name="role" class="form-control no-icon">
+                <option value="assistant">👤 Utilisateur Simple (Secrétaire)</option>
+                <option value="admin">⭐ Administrateur (Dr. Sarani)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Téléphone</label>
+              <input type="tel" name="phone" class="form-control no-icon" placeholder="06XXXXXXXX">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control no-icon" placeholder="utilisateur@cabinet.com">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="App.closeModal('modal-add-user')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Créer le Compte (Sécurisé SHA-256)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Zone Dédiée à l'Impression A4 (Ordonnance & Facture) -->
+  <div id="printable-document-area" class="print-document-container"></div>
+
+  <!-- Toast Container Notifications -->
+  <div id="toast-container"></div>
+
+  <!-- Scripts JavaScript -->
+  <script src="js/auth.js"></script>
+  <script src="js/patients.js"></script>
+  <script src="js/visits.js"></script>
+  <script src="js/medical.js"></script>
+  <script src="js/prescriptions.js"></script>
+  <script src="js/invoices.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

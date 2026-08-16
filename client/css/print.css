@@ -1,0 +1,256 @@
+/* ==========================================================================
+   FEUILLE DE STYLE POUR IMPRESSION : ORDONNANCES & FACTURES
+   Cabinet Psychiatrique Dr. Saghrani Afaf (Dr. FF Sarani)
+   ========================================================================== */
+
+.print-document-container {
+  display: none;
+}
+
+@media print {
+  /* Masquer tous les éléments d'interface à l'impression */
+  body * {
+    visibility: hidden;
+  }
+
+  .sidebar, .topbar, .modal-overlay, #toast-container, .no-print, .btn, nav {
+    display: none !important;
+  }
+
+  /* Afficher uniquement la zone de document à imprimer */
+  #printable-document-area, #printable-document-area * {
+    visibility: visible;
+  }
+
+  #printable-document-area {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20mm;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Times New Roman', Times, serif, 'Plus Jakarta Sans', sans-serif;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+}
+
+/* Structure de l'Ordonnance Médicale Professionnelle */
+.prescription-paper {
+  background: #ffffff;
+  padding: 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: 900px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.prescription-header {
+  border-bottom: 2px solid #0284c7;
+  padding-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.doctor-branding h2 {
+  font-size: 22px;
+  color: #0c4a6e;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.doctor-branding h3 {
+  font-size: 14px;
+  color: #0284c7;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.doctor-branding p {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.cabinet-contact-info {
+  text-align: right;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.prescription-patient-box {
+  margin: 24px 0;
+  padding: 16px 20px;
+  background-color: #f8fafc;
+  border-radius: 8px;
+  border-left: 4px solid #0284c7;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+}
+
+.prescription-body {
+  flex-grow: 1;
+  padding: 20px 10px;
+}
+
+.prescription-body .rx-symbol {
+  font-size: 32px;
+  font-weight: bold;
+  font-style: italic;
+  color: #0284c7;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.prescription-medicaments-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 30px 0;
+}
+
+.prescription-med-item {
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.prescription-med-item:last-child {
+  border-bottom: none;
+}
+
+.med-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.med-posology {
+  font-size: 14px;
+  color: #334155;
+  margin-top: 4px;
+  padding-left: 14px;
+}
+
+.med-duration {
+  font-size: 12px;
+  color: #0284c7;
+  font-weight: 600;
+  margin-top: 2px;
+  padding-left: 14px;
+}
+
+.prescription-notes {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+.prescription-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.signature-box {
+  text-align: center;
+  min-width: 220px;
+  padding-top: 10px;
+}
+
+.signature-line {
+  margin-top: 50px;
+  border-top: 1.5px solid #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  padding-top: 6px;
+}
+
+/* Structure de la Facture / Note d'Honoraires */
+.invoice-paper {
+  background: #ffffff;
+  padding: 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: 800px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.invoice-header {
+  border-bottom: 2px solid #0d9488;
+  padding-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.invoice-title-block h2 {
+  font-size: 24px;
+  color: #0f766e;
+  font-weight: 800;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 30px 0;
+}
+
+.invoice-table th {
+  background: #f0fdfa;
+  color: #0f766e;
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 2px solid #ccfbf1;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.invoice-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+.invoice-total-section {
+  text-align: right;
+  margin-top: 20px;
+}
+
+.invoice-total-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 40px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  padding: 14px 0;
+  border-top: 2px solid #0f172a;
+}

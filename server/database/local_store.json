@@ -1,0 +1,156 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password_hash": "d9735e969db4b4e5da5dd2a333ba0abb3cc7c176cfb2389eb9e0cab53b8247b5",
+      "full_name": "Dr. Saghrani Afaf (Dr. FF Sarani)",
+      "role": "admin",
+      "phone": "+212 600 000 000",
+      "email": "dr.sarani@cabinet.com",
+      "is_active": true,
+      "created_at": "2026-08-16T22:21:11.768Z"
+    },
+    {
+      "id": 2,
+      "username": "secretaire",
+      "password_hash": "05bf91c049ed803a3857cb6501a6ca758d58e7e2cea51a42d9ac80a122d24973",
+      "full_name": "Secrétariat Médical",
+      "role": "assistant",
+      "phone": "+212 611 111 111",
+      "email": "contact@cabinet.com",
+      "is_active": true,
+      "created_at": "2026-08-16T22:21:11.771Z"
+    }
+  ],
+  "patients": [
+    {
+      "id": 1,
+      "code_patient": "PAT-2026-001",
+      "nom": "Benali",
+      "prenom": "Karim",
+      "date_naissance": "1988-04-12",
+      "sexe": "M",
+      "telephone": "0661234567",
+      "email": "karim.benali@email.com",
+      "adresse": "Résidence Les Palmiers, Apt 14, Casablanca",
+      "profession": "Ingénieur",
+      "situation_familiale": "Marié(e)",
+      "contact_urgence": "Épouse - 0667890123",
+      "remarques_generales": "Patient orienté par son médecin traitant",
+      "created_by": 1,
+      "created_at": "2026-08-16T22:21:11.771Z"
+    },
+    {
+      "id": 2,
+      "code_patient": "PAT-2026-002",
+      "nom": "Mansouri",
+      "prenom": "Samira",
+      "date_naissance": "1995-09-23",
+      "sexe": "F",
+      "telephone": "0654321098",
+      "email": "samira.m@email.com",
+      "adresse": "Boulevard Zerktouni, Immeuble B, Rabat",
+      "profession": "Enseignante",
+      "situation_familiale": "Célibataire",
+      "contact_urgence": "Mère - 0655555555",
+      "remarques_generales": "Suivi régulier souhaité",
+      "created_by": 2,
+      "created_at": "2026-08-16T22:21:11.771Z"
+    }
+  ],
+  "visits": [
+    {
+      "id": 1,
+      "patient_id": 1,
+      "date_visite": "2026-08-16",
+      "heure_visite": "10:00",
+      "motif": "Trouble anxio-dépressif - Première consultation",
+      "statut": "en_attente",
+      "notes_secretaire": "Patient arrivé à l heure",
+      "created_by": 2,
+      "created_at": "2026-08-16T22:21:11.771Z"
+    },
+    {
+      "id": 2,
+      "patient_id": 2,
+      "date_visite": "2026-08-17",
+      "heure_visite": "11:30",
+      "motif": "Séance de psychothérapie de soutien & Suivi médicamenteux",
+      "statut": "programme",
+      "notes_secretaire": "Rendez-vous confirmé par téléphone",
+      "created_by": 2,
+      "created_at": "2026-08-16T22:21:11.771Z"
+    },
+    {
+      "id": 3,
+      "patient_id": 1,
+      "date_visite": "2026-08-12",
+      "heure_visite": "10:00",
+      "motif": "Consultation",
+      "statut": "programme",
+      "notes_secretaire": null,
+      "created_by": 1,
+      "created_at": "2026-08-16T22:23:04.275Z",
+      "updated_at": "2026-08-16T22:23:04.275Z"
+    }
+  ],
+  "medical_records": [
+    {
+      "id": 1,
+      "patient_id": 1,
+      "diagnostic_principal": "Épisode Dépressif Majeur modéré avec composante anxieuse",
+      "diagnostic_secondaire": "Insomnie d endormissement sévère",
+      "code_cim_dsm": "F32.1 / DSM-5 296.22",
+      "antecedents_personnels": "Épisode de burn-out professionnel en 2022. Pas d antécédent chirurgical.",
+      "antecedents_familiaux_psy": "Antécédent de trouble de l humeur chez la branche maternelle.",
+      "histoire_maladie": "Début des symptômes il y a 3 mois suite à un surmenage professionnel : asthénie, anhédonie, réveils nocturnes fréquents et ruminations anxieuses.",
+      "protocole_therapeutique": "Protocole Thérapie Cognitivo-Comportementale (TCC) + Suivi psychiatrique bimensuel + Hygiène du sommeil et relaxation progressive.",
+      "medicaments_actuels": "Escitalopram 10mg (1 cp/jour le matin), Zolpidem 10mg (1/2 cp si insomnie rebelle pendant 7 jours)",
+      "observations_confidentielles": "Bonne alliance thérapeutique. Pas d idées suicidaires actives. Patient coopérant.",
+      "derniere_evaluation": "2026-08-16",
+      "updated_at": "2026-08-16T22:21:11.771Z"
+    }
+  ],
+  "prescriptions": [
+    {
+      "id": 1,
+      "patient_id": 1,
+      "visit_id": 1,
+      "numero_ordonnance": "ORD-2026-0001",
+      "date_prescription": "2026-08-16",
+      "medicaments_json": [
+        {
+          "nom": "SEROPLEX (Escitalopram) 10 mg",
+          "posologie": "1 comprimé par jour chaque matin après le petit-déjeuner",
+          "duree": "3 mois"
+        },
+        {
+          "nom": "STILNOX (Zolpidem) 10 mg",
+          "posologie": "1/2 comprimé au coucher en cas d insomnie sévère (Max 7 jours consécutifs)",
+          "duree": "14 jours"
+        }
+      ],
+      "instructions": "Ne pas interrompre brutalement le traitement. Revoir en consultation dans 1 mois avec bilan biologique.",
+      "duree_traitement_globale": "3 Mois renouvelable après évaluation",
+      "created_by": 1,
+      "created_at": "2026-08-16T22:21:11.771Z"
+    }
+  ],
+  "invoices": [
+    {
+      "id": 1,
+      "patient_id": 1,
+      "visit_id": 1,
+      "numero_facture": "FAC-2026-0001",
+      "date_facture": "2026-08-16",
+      "description_acte": "Consultation Psychiatrique & Entretien Clinique Spécialisé",
+      "montant_total": 450,
+      "mode_paiement": "especes",
+      "statut_paiement": "paye",
+      "notes": "Règlement effectué au comptoir",
+      "created_by": 1,
+      "created_at": "2026-08-16T22:21:11.771Z"
+    }
+  ]
+}
